@@ -7,6 +7,7 @@ const path = require("node:path");
 const TARGETS = [
   { folder: "mac-arm64", platform: "darwin", arch: "arm64", file: "ffmpeg" },
   { folder: "mac-x64", platform: "darwin", arch: "x64", file: "ffmpeg" },
+  { folder: "linux-x64", platform: "linux", arch: "x64", file: "ffmpeg" },
   { folder: "win-x64", platform: "win32", arch: "x64", file: "ffmpeg.exe" },
 ];
 
