@@ -23,7 +23,7 @@ export function SettingsCard({ encoders, values, onChange }: SettingsCardProps) 
       <h2>Settings</h2>
       <SelectField label="Encoder" value={values.encoderName} options={encoderOptions}
         onChange={(encoderName) => onChange({ encoderName })} />
-      <RateControl supportsQuality={selectedEncoder?.supportsQuality ?? false} values={values}
+      <RateControl supportsQuality={Boolean(selectedEncoder?.crf)} values={values}
         onChange={onChange} />
       <SelectField label="FPS" value={values.fps} options={FPS_OPTIONS}
         onChange={(fps) => onChange({ fps })} />

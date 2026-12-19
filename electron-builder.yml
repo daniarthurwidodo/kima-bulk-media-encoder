@@ -1,0 +1,22 @@
+appId: com.kima.bulkmediaencoder
+productName: Kima Bulk Media Encoder
+artifactName: ${name}-${version}-${os}-${arch}.${ext}
+directories:
+  output: release
+files:
+  - out/**
+  - "!**/node_modules/ffmpeg-static/ffmpeg*"
+extraResources:
+  - from: vendor/ffmpeg/${os}-${arch}
+    to: ffmpeg
+mac:
+  target:
+    - target: zip
+      arch: [arm64, x64]
+  # Ad-hoc signature: no certificate, but Apple Silicon refuses to run a broken or missing one.
+  identity: "-"
+  hardenedRuntime: false
+win:
+  target:
+    - target: portable
+      arch: [x64]

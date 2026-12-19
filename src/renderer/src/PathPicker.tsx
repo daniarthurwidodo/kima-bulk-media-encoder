@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
+
 interface PathPickerProps {
   title: string;
   buttonLabel: string;
   paths: string[];
   onPick: () => void;
+  renderDetail?: (path: string) => ReactNode;
 }
 
 function splitPath(path: string) {
@@ -10,7 +13,9 @@ function splitPath(path: string) {
   return { name: path.slice(nameStart), folder: path.slice(0, nameStart) };
 }
 
-export function PathPicker({ title, buttonLabel, paths, onPick }: PathPickerProps) {
+export function PathPicker(props: PathPickerProps) {
+  const { title, buttonLabel, paths, onPick, renderDetail } = props;
+
   return (
     <section className="card">
       <div className="card-header">
@@ -28,6 +33,7 @@ export function PathPicker({ title, buttonLabel, paths, onPick }: PathPickerProp
               <li key={path} title={path}>
                 <span>{name}</span>
                 <span className="muted">{folder}</span>
+                {renderDetail?.(path)}
               </li>
             );
           })}

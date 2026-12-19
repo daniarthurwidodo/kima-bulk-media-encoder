@@ -1,17 +1,43 @@
+export type Quality = "high" | "medium" | "small";
+
+export const CONTAINERS = {
+  MP4: { extension: "mp4", audioCodec: "aac", outputOptions: ["-movflags", "+faststart"] },
+  WEBM: { extension: "webm", audioCodec: "libopus", outputOptions: [] },
+};
+
 export interface VideoEncoder {
   name: string;
   label: string;
-  supportsQuality: boolean;
+  container: (typeof CONTAINERS)[keyof typeof CONTAINERS];
+  outputOptions: string[];
+  // Encoders without `crf` only support a fixed bitrate.
+  crf?: Record<Quality, number>;
+  qualityOptions?: string[];
 }
 
+// 4:2:0 encoders reject odd widths or heights.
+const EVEN_SIZE = ["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"];
+const H264_OPTIONS = [...EVEN_SIZE, "-pix_fmt", "yuv420p"];
+// Apple players only open H.265 tagged as hvc1.
+const H265_OPTIONS = [...EVEN_SIZE, "-tag:v", "hvc1"];
+const ZERO_BITRATE = ["-b:v", "0"];
+const { MP4, WEBM } = CONTAINERS;
+
 export const VIDEO_ENCODERS: VideoEncoder[] = [
-  { name: "libx264", label: "H.264 (x264)", supportsQuality: true },
-  { name: "libx265", label: "H.265 (x265)", supportsQuality: true },
-  { name: "libvpx-vp9", label: "VP9", supportsQuality: true },
-  { name: "libsvtav1", label: "AV1 (SVT)", supportsQuality: true },
-  { name: "libaom-av1", label: "AV1 (libaom)", supportsQuality: true },
-  { name: "h264_videotoolbox", label: "H.264 (Mac hardware)", supportsQuality: false },
-  { name: "hevc_videotoolbox", label: "H.265 (Mac hardware)", supportsQuality: false },
+  { name: "libx264", label: "H.264 (x264)", container: MP4, outputOptions: H264_OPTIONS,
+    crf: { high: 18, medium: 23, small: 28 } },
+  { name: "libx265", label: "H.265 (x265)", container: MP4, outputOptions: H265_OPTIONS,
+    crf: { high: 22, medium: 28, small: 32 } },
+  { name: "libvpx-vp9", label: "VP9", container: WEBM, outputOptions: ["-row-mt", "1"],
+    crf: { high: 24, medium: 31, small: 38 }, qualityOptions: ZERO_BITRATE },
+  { name: "libsvtav1", label: "AV1 (SVT)", container: MP4, outputOptions: EVEN_SIZE,
+    crf: { high: 24, medium: 32, small: 40 } },
+  { name: "libaom-av1", label: "AV1 (libaom)", container: MP4, outputOptions: ["-cpu-used", "6"],
+    crf: { high: 24, medium: 30, small: 38 }, qualityOptions: ZERO_BITRATE },
+  { name: "h264_videotoolbox", label: "H.264 (Mac hardware)", container: MP4,
+    outputOptions: H264_OPTIONS },
+  { name: "hevc_videotoolbox", label: "H.265 (Mac hardware)", container: MP4,
+    outputOptions: H265_OPTIONS },
 ];
 
 export const RATE_MODES = { QUALITY: "quality", BITRATE: "bitrate" } as const;
@@ -31,8 +57,10 @@ export const BITRATE_OPTIONS = [
   { value: "16000", label: "16 Mbps" },
 ];
 
+export const SOURCE_FPS = "source";
+
 export const FPS_OPTIONS = [
-  { value: "source", label: "Same as source" },
+  { value: SOURCE_FPS, label: "Same as source" },
   { value: "24", label: "24" },
   { value: "30", label: "30" },
   { value: "60", label: "60" },

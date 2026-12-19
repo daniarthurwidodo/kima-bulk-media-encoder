@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog } from "electron";
 import path from "node:path";
 import { toErrorMessage } from "../shared/error-message";
 import { openDatabase } from "./database";
+import { cancelBatch, isEncoding } from "./encode-batch";
 import { registerIpcHandlers } from "./ipc";
 
 const DATABASE_FILE_NAME = "app.db";
@@ -31,4 +32,11 @@ async function start(): Promise<void> {
 }
 
 app.on("window-all-closed", () => app.quit());
+// Quitting mid-encode would leave ffmpeg running and a half-written file behind.
+app.on("before-quit", async (event) => {
+  if (!isEncoding()) return;
+  event.preventDefault();
+  await cancelBatch();
+  app.quit();
+});
 void start();
