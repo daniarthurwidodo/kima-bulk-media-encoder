@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+
+# build output
+out/
+dist/
+release/
+*.tsbuildinfo
+
+# logs
+logs/
+*.log
+
+# env and secrets
+.env
+.env.*
+!.env.example
+
+# local SQLite databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+
+# test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# editor and OS
+.DS_Store
+.idea/
+.vscode/
