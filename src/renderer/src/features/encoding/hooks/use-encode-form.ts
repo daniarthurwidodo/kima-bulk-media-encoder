@@ -5,8 +5,8 @@ import {
   QUALITY_OPTIONS,
   RATE_MODES,
   type RateMode,
-} from "../../shared/encoding-options";
-import { toErrorMessage } from "../../shared/error-message";
+} from "../../../../../shared/encoding-options";
+import { toErrorMessage } from "../../../../../shared/error-message";
 
 const DEFAULT_BITRATE = BITRATE_OPTIONS[2].value;
 const DEFAULT_QUALITY = QUALITY_OPTIONS[1].value;

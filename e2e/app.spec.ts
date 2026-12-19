@@ -33,3 +33,17 @@ test("hardware encoder allows bitrate only", async () => {
   await expect(app.page.getByLabel("Compression level")).toBeDisabled();
   await expect(app.page.getByLabel("Bitrate", { exact: true })).toBeVisible();
 });
+
+test("starts light even on a dark OS, and remembers the chosen theme", async () => {
+  const root = app.page.locator("html");
+  await app.page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await expect(root).toHaveCSS("background-color", "rgb(245, 245, 247)");
+
+  await app.page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(root).toHaveCSS("background-color", "rgb(16, 16, 19)");
+
+  await app.page.reload();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(app.page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
+});

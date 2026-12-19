@@ -1,7 +1,8 @@
 import { rm, stat } from "node:fs/promises";
-import { FILE_STATUS, type EncodeRequest, type FileProgress } from "../shared/app-api";
-import { toErrorMessage } from "../shared/error-message";
+import { FILE_STATUS, type EncodeRequest, type FileProgress } from "../../../shared/app-api";
+import { toErrorMessage } from "../../../shared/error-message";
 import { encodeFile } from "./encode-file";
+import { validateEncodeRequest } from "./encode-request.schema";
 import { buildEncodeSettings, type EncodeSettings } from "./encode-settings";
 import { freeOutputPath } from "./output-path";
 
@@ -55,11 +56,10 @@ async function runBatch(request: EncodeRequest, signal: AbortSignal, report: Rep
 
 export async function startBatch(request: EncodeRequest, report: Report): Promise<void> {
   if (activeBatch) throw new Error("Encoding is already running");
-  if (!request?.inputPaths?.length) throw new Error("No input files selected");
-  if (!request.outputFolder) throw new Error("No output folder selected");
+  const validRequest = validateEncodeRequest(request);
 
   const controller = new AbortController();
-  activeBatch = { controller, finished: runBatch(request, controller.signal, report) };
+  activeBatch = { controller, finished: runBatch(validRequest, controller.signal, report) };
   try {
     await activeBatch.finished;
   } finally {

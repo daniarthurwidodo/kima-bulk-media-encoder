@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { toErrorMessage } from "../../shared/error-message";
+import { toErrorMessage } from "../../../shared/error-message";
 
 // `load` must keep the same identity between renders, or it reloads forever.
 export function useAsyncValue<Value>(load: () => Promise<Value>) {

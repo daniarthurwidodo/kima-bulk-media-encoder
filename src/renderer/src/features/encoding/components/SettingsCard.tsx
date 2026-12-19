@@ -1,6 +1,7 @@
-import { FPS_OPTIONS, type RateMode, type VideoEncoder } from "../../shared/encoding-options";
+import { FPS_OPTIONS, type RateMode, type VideoEncoder } from "../../../../../shared/encoding-options";
 import { RateControl } from "./RateControl";
-import { SelectField } from "./SelectField";
+import { Card } from "../../../components/Card";
+import { SelectField } from "../../../components/SelectField";
 
 interface SettingsCardProps {
   encoders: VideoEncoder[];
@@ -19,7 +20,7 @@ export function SettingsCard({ encoders, values, onChange }: SettingsCardProps) 
   const encoderOptions = encoders.map(({ name, label }) => ({ value: name, label }));
 
   return (
-    <section className="card">
+    <Card>
       <h2>Settings</h2>
       <SelectField label="Encoder" value={values.encoderName} options={encoderOptions}
         onChange={(encoderName) => onChange({ encoderName })} />
@@ -27,6 +28,6 @@ export function SettingsCard({ encoders, values, onChange }: SettingsCardProps) 
         onChange={onChange} />
       <SelectField label="FPS" value={values.fps} options={FPS_OPTIONS}
         onChange={(fps) => onChange({ fps })} />
-    </section>
+    </Card>
   );
 }

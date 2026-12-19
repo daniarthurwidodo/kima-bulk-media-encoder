@@ -1,10 +1,12 @@
+import { motion } from "motion/react";
 import {
   BITRATE_OPTIONS,
   QUALITY_OPTIONS,
   RATE_MODES,
   type RateMode,
-} from "../../shared/encoding-options";
-import { SelectField } from "./SelectField";
+} from "../../../../../shared/encoding-options";
+import { SelectField } from "../../../components/SelectField";
+import "./RateControl.css";
 
 interface RateControlProps {
   supportsQuality: boolean;
@@ -27,6 +29,9 @@ export function RateControl({ supportsQuality, values, onChange }: RateControlPr
         <div className="segmented">
           {RATE_MODE_LABELS.map(({ mode, label }) => (
             <label key={mode}>
+              {activeMode === mode && (
+                <motion.span className="segment-thumb" layoutId="segment-thumb" />
+              )}
               <input
                 type="radio"
                 name="rateMode"
@@ -34,7 +39,7 @@ export function RateControl({ supportsQuality, values, onChange }: RateControlPr
                 disabled={mode === RATE_MODES.QUALITY && !supportsQuality}
                 onChange={() => onChange({ rateMode: mode })}
               />
-              {label}
+              <span className="segment-text">{label}</span>
             </label>
           ))}
         </div>

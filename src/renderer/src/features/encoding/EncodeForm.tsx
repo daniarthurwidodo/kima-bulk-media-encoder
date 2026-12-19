@@ -1,12 +1,14 @@
-import { FILE_STATUS } from "../../shared/app-api";
-import type { VideoEncoder } from "../../shared/encoding-options";
-import { ActionBar } from "./ActionBar";
+import { TiFolderOpen, TiVideo } from "react-icons/ti";
+import { FILE_STATUS } from "../../../../shared/app-api";
+import type { VideoEncoder } from "../../../../shared/encoding-options";
+import { PathPicker } from "../../components/PathPicker";
+import { ActionBar } from "./components/ActionBar";
+import { FileStatus } from "./components/FileStatus";
+import { SettingsCard } from "./components/SettingsCard";
 import { buildEncodeRequest } from "./encode-request";
-import { FileStatus } from "./FileStatus";
-import { PathPicker } from "./PathPicker";
-import { SettingsCard } from "./SettingsCard";
-import { useEncodeForm } from "./use-encode-form";
-import { useEncoding } from "./use-encoding";
+import { useEncodeForm } from "./hooks/use-encode-form";
+import { useEncoding } from "./hooks/use-encoding";
+import "./EncodeForm.css";
 
 export function EncodeForm({ encoders }: { encoders: VideoEncoder[] }) {
   const { form, updateForm, pickInputFiles, pickOutputFolder, errorMessage } = useEncodeForm(
@@ -24,12 +26,12 @@ export function EncodeForm({ encoders }: { encoders: VideoEncoder[] }) {
     <>
       {message && <p role="alert">{message}</p>}
       <fieldset className="columns" disabled={encoding.isEncoding}>
-        <PathPicker title="Input videos" buttonLabel="Choose files" paths={form.inputPaths}
+        <PathPicker title="Input videos" buttonLabel="Choose files" icon={TiVideo} paths={form.inputPaths}
           onPick={pickInputFiles}
           renderDetail={(path) => isShowingRun && <FileStatus progress={progressFor(path)} />} />
         <div className="stack">
           <SettingsCard encoders={encoders} values={form} onChange={updateForm} />
-          <PathPicker title="Output folder" buttonLabel="Choose folder"
+          <PathPicker title="Output folder" buttonLabel="Choose folder" icon={TiFolderOpen}
             paths={form.outputFolder ? [form.outputFolder] : []} onPick={pickOutputFolder} />
         </div>
       </fieldset>

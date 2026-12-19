@@ -1,5 +1,7 @@
-import { EncodeForm } from "./EncodeForm";
-import { useAsyncValue } from "./use-async-value";
+import { ThemeToggle } from "./components/ThemeToggle";
+import { EncodeForm } from "./features/encoding/EncodeForm";
+import { useAsyncValue } from "./hooks/use-async-value";
+import "./App.css";
 
 const loadEncoders = () => window.appApi.listVideoEncoders();
 
@@ -13,8 +15,11 @@ export function App() {
   return (
     <main>
       <header>
-        <h1>Kima Bulk Media Encoder</h1>
-        <p className="muted">Compress videos in bulk</p>
+        <div>
+          <h1>Kima Bulk Media Encoder</h1>
+          <p className="muted">Compress videos in bulk</p>
+        </div>
+        <ThemeToggle />
       </header>
       <EncodeForm encoders={encoders} />
     </main>

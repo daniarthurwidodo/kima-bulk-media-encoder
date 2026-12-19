@@ -1,4 +1,7 @@
-import { FILE_STATUS, type FileProgress } from "../../shared/app-api";
+import { TiCancel, TiMediaPlay } from "react-icons/ti";
+import { FILE_STATUS, type FileProgress } from "../../../../../shared/app-api";
+import { ProgressBar } from "../../../components/ProgressBar";
+import "./ActionBar.css";
 
 interface ActionBarProps {
   canStart: boolean;
@@ -30,15 +33,17 @@ export function ActionBar(props: ActionBarProps) {
           <span>
             {doneCount} of {total} done
           </span>
-          <progress aria-label="Overall progress" value={percent} max={100} />
+          <ProgressBar label="Overall progress" percent={percent} />
         </div>
       )}
       {isEncoding ? (
         <button type="button" onClick={onCancel}>
+          <TiCancel aria-hidden />
           Cancel
         </button>
       ) : (
         <button type="button" className="primary" disabled={!canStart} onClick={onStart}>
+          <TiMediaPlay aria-hidden />
           Start encoding
         </button>
       )}

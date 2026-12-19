@@ -73,6 +73,7 @@ test("shows progress and cancel removes the partial file", async ({}, testInfo) 
   await start().click();
   await expect(app.page.getByText(/Encoding [1-9]\d*%/)).toBeVisible({ timeout: 30_000 });
   await expect(app.page.getByRole("button", { name: "Choose files" })).toBeDisabled();
+  await expect(app.page.getByRole("progressbar", { name: "Overall progress" })).toBeVisible();
   await app.page.getByRole("button", { name: "Cancel" }).click();
   await expect(app.page.getByText("Cancelled")).toBeVisible();
   expect(readdirSync(output)).toEqual([]);
@@ -93,4 +94,12 @@ test("quitting mid-encode leaves no ffmpeg process or partial file", async ({}, 
   expect(readdirSync(output)).toEqual([]);
   // pgrep exits non-zero when nothing matches.
   expect(() => execFileSync("pgrep", ["-f", output])).toThrow();
+});
+
+test("rejects a malformed encode request", async ({}, testInfo) => {
+  const request = { inputPaths: "not-a-list", outputFolder: testInfo.outputPath(),
+    encoderName: "libx264", rateMode: "quality", quality: "medium", bitrateKbps: "1000",
+    fps: "source" };
+  const run = app.page.evaluate((payload) => window.appApi.startEncoding(payload as never), request);
+  await expect(run).rejects.toThrow(/inputPaths/);
 });

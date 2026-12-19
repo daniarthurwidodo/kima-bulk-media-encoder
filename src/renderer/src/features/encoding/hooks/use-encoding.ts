@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { EncodeRequest, FileProgress } from "../../shared/app-api";
-import { toErrorMessage } from "../../shared/error-message";
+import type { EncodeRequest, FileProgress } from "../../../../../shared/app-api";
+import { toErrorMessage } from "../../../../../shared/error-message";
 
 export function useEncoding() {
   const [runPaths, setRunPaths] = useState<string[]>([]);

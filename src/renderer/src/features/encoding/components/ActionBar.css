@@ -1,0 +1,12 @@
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  background: var(--background);
+}
+.overall { flex: 1; display: grid; gap: 0.35rem; }
+button.primary { background: var(--accent); color: var(--surface); }

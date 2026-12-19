@@ -1,5 +1,5 @@
 import type { EncodeSettings } from "./encode-settings";
-import { ffmpeg } from "./ffmpeg";
+import { ffmpeg } from "../ffmpeg/ffmpeg";
 
 interface EncodeJob {
   inputPath: string;

@@ -1,0 +1,4 @@
+.status { display: grid; gap: 0.25rem; font-size: 0.85rem; color: var(--muted); }
+.status-label { display: flex; align-items: center; gap: 0.3rem; }
+.status-done { color: #16a34a; }
+.status-failed { color: #dc2626; }

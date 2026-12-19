@@ -1,5 +1,5 @@
 import { dialog } from "electron";
-import { VIDEO_FILE_EXTENSIONS } from "../shared/encoding-options";
+import { VIDEO_FILE_EXTENSIONS } from "../../../shared/encoding-options";
 
 export async function selectVideoFiles(): Promise<string[]> {
   const result = await dialog.showOpenDialog({

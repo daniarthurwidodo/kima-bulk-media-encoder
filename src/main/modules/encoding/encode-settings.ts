@@ -1,13 +1,11 @@
-import type { EncodeRequest } from "../shared/app-api";
+import type { EncodeRequest } from "../../../shared/app-api";
 import {
-  BITRATE_OPTIONS,
-  FPS_OPTIONS,
   RATE_MODES,
   SOURCE_FPS,
   VIDEO_ENCODERS,
   type Quality,
   type VideoEncoder,
-} from "../shared/encoding-options";
+} from "../../../shared/encoding-options";
 
 export interface EncodeSettings {
   videoCodec: string;
@@ -16,13 +14,8 @@ export interface EncodeSettings {
   outputOptions: string[];
 }
 
-function assertOption(options: { value: string }[], value: string, field: string): void {
-  if (!options.some((option) => option.value === value)) throw new Error(`Unknown ${field}: ${value}`);
-}
-
 function rateOptions(request: EncodeRequest, encoder: VideoEncoder): string[] {
   if (request.rateMode === RATE_MODES.BITRATE) {
-    assertOption(BITRATE_OPTIONS, request.bitrateKbps, "bitrate");
     return ["-b:v", `${request.bitrateKbps}k`];
   }
   const crf = encoder.crf?.[request.quality as Quality];
@@ -33,7 +26,6 @@ function rateOptions(request: EncodeRequest, encoder: VideoEncoder): string[] {
 export function buildEncodeSettings(request: EncodeRequest): EncodeSettings {
   const encoder = VIDEO_ENCODERS.find(({ name }) => name === request.encoderName);
   if (!encoder) throw new Error(`Unknown encoder: ${request.encoderName}`);
-  assertOption(FPS_OPTIONS, request.fps, "FPS");
   const fpsOptions = request.fps === SOURCE_FPS ? [] : ["-r", request.fps];
 
   return {

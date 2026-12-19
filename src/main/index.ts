@@ -1,11 +1,11 @@
 import { app, BrowserWindow, dialog } from "electron";
 import path from "node:path";
 import { toErrorMessage } from "../shared/error-message";
-import { openDatabase } from "./database";
-import { cancelBatch, isEncoding } from "./encode-batch";
-import { registerIpcHandlers } from "./ipc";
+import { registerDatabaseModule } from "./modules/database/database.module";
+import { registerDialogsModule } from "./modules/dialogs/dialogs.module";
+import { registerEncodingModule } from "./modules/encoding/encoding.module";
+import { registerFfmpegModule } from "./modules/ffmpeg/ffmpeg.module";
 
-const DATABASE_FILE_NAME = "app.db";
 const WINDOW_SIZE = { width: 1000, height: 700 };
 
 async function createWindow(): Promise<void> {
@@ -21,9 +21,10 @@ async function createWindow(): Promise<void> {
 async function start(): Promise<void> {
   try {
     await app.whenReady();
-    const database = openDatabase(path.join(app.getPath("userData"), DATABASE_FILE_NAME));
-    app.on("will-quit", () => database.close());
-    registerIpcHandlers();
+    registerDatabaseModule();
+    registerDialogsModule();
+    registerFfmpegModule();
+    registerEncodingModule();
     await createWindow();
   } catch (error) {
     dialog.showErrorBox("Failed to start", toErrorMessage(error));
@@ -32,11 +33,4 @@ async function start(): Promise<void> {
 }
 
 app.on("window-all-closed", () => app.quit());
-// Quitting mid-encode would leave ffmpeg running and a half-written file behind.
-app.on("before-quit", async (event) => {
-  if (!isEncoding()) return;
-  event.preventDefault();
-  await cancelBatch();
-  app.quit();
-});
 void start();
