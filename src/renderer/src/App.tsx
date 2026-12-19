@@ -1,16 +1,25 @@
-import { useSystemStatus } from "./use-system-status";
+import { EncodeForm } from "./EncodeForm";
+import { useAsyncValue } from "./use-async-value";
+
+const loadEncoders = () => window.appApi.listVideoEncoders();
+const loadStatus = () => window.appApi.getSystemStatus();
 
 export function App() {
-  const { status, errorMessage } = useSystemStatus();
+  const encoders = useAsyncValue(loadEncoders);
+  const status = useAsyncValue(loadStatus);
+  const errorMessage = encoders.errorMessage || status.errorMessage;
 
   if (errorMessage) return <p role="alert">{errorMessage}</p>;
-  if (!status) return <p>Loading…</p>;
+  if (!encoders.value || !status.value) return <p>Loading…</p>;
+  if (!encoders.value.length) return <p role="alert">FFmpeg has no supported video encoder.</p>;
 
   return (
     <main>
       <h1>Kima Bulk Media Encoder</h1>
-      <p>SQLite {status.sqliteVersion}</p>
-      <p>FFmpeg encoders: {status.ffmpegEncoderCount}</p>
+      <EncodeForm encoders={encoders.value} />
+      <footer>
+        SQLite {status.value.sqliteVersion} · FFmpeg encoders: {status.value.ffmpegEncoderCount}
+      </footer>
     </main>
   );
 }

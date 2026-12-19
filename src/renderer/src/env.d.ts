@@ -1,4 +1,5 @@
-import type { AppApi } from "../../shared/system-status";
+/// <reference types="vite/client" />
+import type { AppApi } from "../../shared/app-api";
 
 declare global {
   interface Window {
