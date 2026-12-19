@@ -22,7 +22,7 @@ async function start(): Promise<void> {
     await app.whenReady();
     const database = openDatabase(path.join(app.getPath("userData"), DATABASE_FILE_NAME));
     app.on("will-quit", () => database.close());
-    registerIpcHandlers(database);
+    registerIpcHandlers();
     await createWindow();
   } catch (error) {
     dialog.showErrorBox("Failed to start", toErrorMessage(error));

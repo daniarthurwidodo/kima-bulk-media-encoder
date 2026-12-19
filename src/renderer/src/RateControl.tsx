@@ -21,20 +21,24 @@ export function RateControl({ supportsQuality, values, onChange }: RateControlPr
   const activeMode = supportsQuality ? values.rateMode : RATE_MODES.BITRATE;
 
   return (
-    <fieldset>
-      <legend>Size control</legend>
-      {RATE_MODE_LABELS.map(({ mode, label }) => (
-        <label key={mode}>
-          <input
-            type="radio"
-            name="rateMode"
-            checked={activeMode === mode}
-            disabled={mode === RATE_MODES.QUALITY && !supportsQuality}
-            onChange={() => onChange({ rateMode: mode })}
-          />
-          {label}
-        </label>
-      ))}
+    <>
+      <fieldset>
+        <legend>Size control</legend>
+        <div className="segmented">
+          {RATE_MODE_LABELS.map(({ mode, label }) => (
+            <label key={mode}>
+              <input
+                type="radio"
+                name="rateMode"
+                checked={activeMode === mode}
+                disabled={mode === RATE_MODES.QUALITY && !supportsQuality}
+                onChange={() => onChange({ rateMode: mode })}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {activeMode === RATE_MODES.QUALITY ? (
         <SelectField label="Compression" value={values.quality} options={QUALITY_OPTIONS}
           onChange={(quality) => onChange({ quality })} />
@@ -42,6 +46,6 @@ export function RateControl({ supportsQuality, values, onChange }: RateControlPr
         <SelectField label="Bitrate" value={values.bitrateKbps} options={BITRATE_OPTIONS}
           onChange={(bitrateKbps) => onChange({ bitrateKbps })} />
       )}
-    </fieldset>
+    </>
   );
 }

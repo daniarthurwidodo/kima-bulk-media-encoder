@@ -1,4 +1,5 @@
 import { _electron, expect, test, type ElectronApplication, type Page } from "@playwright/test";
+import { existsSync } from "node:fs";
 
 let electronApp: ElectronApplication;
 let page: Page;
@@ -20,15 +21,15 @@ function stubOpenDialog(filePaths: string[]) {
   }, filePaths);
 }
 
-test("app reads SQLite and FFmpeg through IPC", async () => {
-  await expect(page.getByText(/SQLite 3\./)).toBeVisible();
-  await expect(page.getByText(/FFmpeg encoders: [1-9]/)).toBeVisible();
+test("app creates its database and lists encoders", async ({}, testInfo) => {
+  await expect(page.getByLabel("Encoder")).toHaveValue("libx264");
+  expect(existsSync(testInfo.outputPath("user-data", "app.db"))).toBe(true);
 });
 
 test("user picks files and output folder, cancel keeps selection", async () => {
   await stubOpenDialog(["/videos/a.mp4", "/videos/b.mov"]);
   await page.getByRole("button", { name: "Choose files" }).click();
-  await expect(page.getByRole("listitem")).toHaveText(["/videos/a.mp4", "/videos/b.mov"]);
+  await expect(page.getByRole("listitem")).toHaveText(["a.mp4/videos/", "b.mov/videos/"]);
 
   await stubOpenDialog([]);
   await page.getByRole("button", { name: "Choose files" }).click();
@@ -36,7 +37,7 @@ test("user picks files and output folder, cancel keeps selection", async () => {
 
   await stubOpenDialog(["/videos/out"]);
   await page.getByRole("button", { name: "Choose folder" }).click();
-  await expect(page.getByText("/videos/out")).toBeVisible();
+  await expect(page.getByTitle("/videos/out")).toBeVisible();
 });
 
 test("hardware encoder allows bitrate only", async () => {

@@ -5,19 +5,34 @@ interface PathPickerProps {
   onPick: () => void;
 }
 
+function splitPath(path: string) {
+  const nameStart = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1;
+  return { name: path.slice(nameStart), folder: path.slice(0, nameStart) };
+}
+
 export function PathPicker({ title, buttonLabel, paths, onPick }: PathPickerProps) {
   return (
-    <fieldset>
-      <legend>{title}</legend>
-      <button type="button" onClick={onPick}>
-        {buttonLabel}
-      </button>
-      {paths.length === 0 && <p className="empty">Nothing selected</p>}
-      <ul>
-        {paths.map((path) => (
-          <li key={path}>{path}</li>
-        ))}
-      </ul>
-    </fieldset>
+    <section className="card">
+      <div className="card-header">
+        <h2>{title}</h2>
+        <button type="button" onClick={onPick}>
+          {buttonLabel}
+        </button>
+      </div>
+      {paths.length === 0 && <p className="empty muted">Nothing selected</p>}
+      {paths.length > 0 && (
+        <ul>
+          {paths.map((path) => {
+            const { name, folder } = splitPath(path);
+            return (
+              <li key={path} title={path}>
+                <span>{name}</span>
+                <span className="muted">{folder}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
