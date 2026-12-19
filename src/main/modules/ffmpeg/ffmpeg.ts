@@ -13,7 +13,7 @@ const ffmpegPath = app.isPackaged
 if (!ffmpegPath) throw new Error("ffmpeg-static has no binary for this platform");
 ffmpeg.setFfmpegPath(ffmpegPath);
 
-export { ffmpeg };
+export { ffmpeg, ffmpegPath };
 
 export function listEncoderNames(): Promise<string[]> {
   return new Promise((resolve, reject) => {

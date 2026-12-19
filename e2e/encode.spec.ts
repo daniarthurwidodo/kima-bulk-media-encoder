@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import ffmpegPath from "ffmpeg-static";
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { useApp } from "./electron-app";
 import { RATE_MODES } from "../src/shared/encoding-options";
 
@@ -102,4 +102,18 @@ test("rejects a malformed encode request", async ({}, testInfo) => {
     fps: "source" };
   const run = app.page.evaluate((payload) => window.appApi.startEncoding(payload as never), request);
   await expect(run).rejects.toThrow(/inputPaths/);
+});
+
+test("writes failed encodes and rejected requests to the error log", async ({}, testInfo) => {
+  const broken = testInfo.outputPath("broken.mp4");
+  writeFileSync(broken, "not a video");
+
+  await choose([broken], testInfo.outputPath("out"));
+  await start().click();
+  await expect(app.page.getByText("Failed", { exact: true })).toBeVisible();
+  await app.page.evaluate(() => window.appApi.startEncoding({} as never).catch(() => undefined));
+
+  const log = readFileSync(testInfo.outputPath("user-data", "logs", "error.log"), "utf8");
+  expect(log).toContain("broken.mp4");
+  expect(log).toContain("Invalid encode request");
 });

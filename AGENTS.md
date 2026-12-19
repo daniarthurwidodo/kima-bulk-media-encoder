@@ -14,12 +14,12 @@ Electron desktop app that bulk-encodes videos with FFmpeg. See `README.md` for u
 ```
 src/
   main/index.ts                app startup, registers each module
-  main/modules/<name>/         database, dialogs, encoding, ffmpeg
+  main/modules/<name>/         database, dialogs, encoding, ffmpeg, logger
   preload/index.ts             exposes window.appApi
   renderer/src/
     components/                generic UI, one .tsx with its .css
     hooks/                     generic hooks
-    features/encoding/         encoder form, its components and hooks
+    features/encoding/         encoder form, its components and Zustand stores
     styles.css                 theme variables and base elements
   shared/                      IPC contract and encoder catalog, used by both sides
 e2e/                           Playwright tests against the built app
@@ -31,11 +31,13 @@ electron-builder.yml           packaging targets
 
 - Main modules are plain functions. `<name>.module.ts` exports `register<Name>Module()`, which wires IPC and lifecycle hooks.
 - The renderer talks to main only through `window.appApi`.
+- Shared UI state lives in Zustand stores (`form-store.ts`, `run-store.ts`). Selectors must not return new objects.
 - A new IPC call touches `shared/app-api.ts` (channel and type), `preload/index.ts` and the owning module.
-- A new encoder is one entry in `VIDEO_ENCODERS` (`shared/encoding-options.ts`). Without `crf` it is bitrate only.
+- A new encoder is one entry in `VIDEO_ENCODERS` (`shared/encoding-options.ts`). Without `crf` it is bitrate only. GPU encoders set `isHardware` and are listed only if a test encode works.
 - Validate renderer input in main with a Joi schema (see `encode-request.schema.ts`).
 - Animations use `motion`, icons use Typicons from `react-icons/ti` with `aria-hidden`.
 - Colours are CSS variables; dark values live under `:root[data-theme="dark"]`.
+- Register IPC with `handleLogged` so failures reach the log. Log errors with `getLogger()`, never `console`.
 - SQLite is `node:sqlite` in the main process. `app.db` is opened but has no tables yet.
 
 ## TDD

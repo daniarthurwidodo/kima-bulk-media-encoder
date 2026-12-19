@@ -5,7 +5,8 @@ Desktop app that compresses many videos in one go. Built with Electron, React, T
 ## Features
 
 - Pick one or many videos and an output folder
-- Encoders: H.264, H.265, VP9, AV1, plus Mac hardware H.264/H.265 (only those the bundled FFmpeg has)
+- Encoders: H.264, H.265, VP9, AV1
+- GPU encoders: VideoToolbox on macOS; NVIDIA, AMD and Intel on Windows. Only ones that work on your machine are listed. No Vulkan, and no GPU encoding on Linux, with the bundled FFmpeg
 - Compression level or fixed bitrate, and frame rate
 - Progress per file and overall, with cancel
 - Light theme by default, with a dark mode toggle

@@ -5,6 +5,7 @@ import { registerDatabaseModule } from "./modules/database/database.module";
 import { registerDialogsModule } from "./modules/dialogs/dialogs.module";
 import { registerEncodingModule } from "./modules/encoding/encoding.module";
 import { registerFfmpegModule } from "./modules/ffmpeg/ffmpeg.module";
+import { getLogger, registerLoggerModule } from "./modules/logger/logger";
 
 const WINDOW_SIZE = { width: 1000, height: 700 };
 
@@ -20,6 +21,7 @@ async function createWindow(): Promise<void> {
 
 async function start(): Promise<void> {
   try {
+    registerLoggerModule();
     await app.whenReady();
     registerDatabaseModule();
     registerDialogsModule();
@@ -27,6 +29,7 @@ async function start(): Promise<void> {
     registerEncodingModule();
     await createWindow();
   } catch (error) {
+    getLogger().error({ err: error }, "startup failed");
     dialog.showErrorBox("Failed to start", toErrorMessage(error));
     app.exit(1);
   }

@@ -1,6 +1,7 @@
 import { rm, stat } from "node:fs/promises";
 import { FILE_STATUS, type EncodeRequest, type FileProgress } from "../../../shared/app-api";
 import { toErrorMessage } from "../../../shared/error-message";
+import { getLogger } from "../logger/logger";
 import { encodeFile } from "./encode-file";
 import { validateEncodeRequest } from "./encode-request.schema";
 import { buildEncodeSettings, type EncodeSettings } from "./encode-settings";
@@ -39,6 +40,7 @@ async function encodeOne(inputPath: string, batch: Batch): Promise<void> {
     await rm(outputPath, { force: true });
     const status = signal.aborted ? FILE_STATUS.CANCELLED : FILE_STATUS.FAILED;
     const message = signal.aborted ? undefined : toErrorMessage(error);
+    if (!signal.aborted) getLogger().error({ err: error, inputPath, settings }, "encode failed");
     report({ inputPath, status, percent: 0, message });
   }
 }

@@ -10,6 +10,7 @@ export interface VideoEncoder {
   label: string;
   container: (typeof CONTAINERS)[keyof typeof CONTAINERS];
   outputOptions: string[];
+  isHardware?: boolean;
   // Encoders without `crf` only support a fixed bitrate.
   crf?: Record<Quality, number>;
   qualityOptions?: string[];
@@ -23,6 +24,13 @@ const H265_OPTIONS = [...EVEN_SIZE, "-tag:v", "hvc1"];
 const ZERO_BITRATE = ["-b:v", "0"];
 const { MP4, WEBM } = CONTAINERS;
 
+// GPU encoders are bitrate only: their quality flags differ per vendor.
+const gpuEncoder = (name: string, label: string, outputOptions: string[]): VideoEncoder => ({
+  name, label, outputOptions, container: MP4, isHardware: true,
+});
+// Quick Sync takes NV12 rather than planar 4:2:0.
+const QSV_H264_OPTIONS = [...EVEN_SIZE, "-pix_fmt", "nv12"];
+
 export const VIDEO_ENCODERS: VideoEncoder[] = [
   { name: "libx264", label: "H.264 (x264)", container: MP4, outputOptions: H264_OPTIONS,
     crf: { high: 18, medium: 23, small: 28 } },
@@ -34,10 +42,17 @@ export const VIDEO_ENCODERS: VideoEncoder[] = [
     crf: { high: 24, medium: 32, small: 40 } },
   { name: "libaom-av1", label: "AV1 (libaom)", container: MP4, outputOptions: ["-cpu-used", "6"],
     crf: { high: 24, medium: 30, small: 38 }, qualityOptions: ZERO_BITRATE },
-  { name: "h264_videotoolbox", label: "H.264 (Mac hardware)", container: MP4,
-    outputOptions: H264_OPTIONS },
-  { name: "hevc_videotoolbox", label: "H.265 (Mac hardware)", container: MP4,
-    outputOptions: H265_OPTIONS },
+  gpuEncoder("h264_videotoolbox", "H.264 (Mac hardware)", H264_OPTIONS),
+  gpuEncoder("hevc_videotoolbox", "H.265 (Mac hardware)", H265_OPTIONS),
+  gpuEncoder("h264_nvenc", "H.264 (NVIDIA)", H264_OPTIONS),
+  gpuEncoder("hevc_nvenc", "H.265 (NVIDIA)", H265_OPTIONS),
+  gpuEncoder("av1_nvenc", "AV1 (NVIDIA)", EVEN_SIZE),
+  gpuEncoder("h264_amf", "H.264 (AMD)", H264_OPTIONS),
+  gpuEncoder("hevc_amf", "H.265 (AMD)", H265_OPTIONS),
+  gpuEncoder("av1_amf", "AV1 (AMD)", EVEN_SIZE),
+  gpuEncoder("h264_qsv", "H.264 (Intel)", QSV_H264_OPTIONS),
+  gpuEncoder("hevc_qsv", "H.265 (Intel)", H265_OPTIONS),
+  gpuEncoder("av1_qsv", "AV1 (Intel)", EVEN_SIZE),
 ];
 
 export const RATE_MODES = { QUALITY: "quality", BITRATE: "bitrate" } as const;

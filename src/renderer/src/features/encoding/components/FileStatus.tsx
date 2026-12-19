@@ -2,6 +2,7 @@ import type { IconType } from "react-icons";
 import { TiArrowSync, TiMinus, TiTick, TiTime, TiWarning } from "react-icons/ti";
 import { FILE_STATUS, type FileProgress } from "../../../../../shared/app-api";
 import { ProgressBar } from "../../../components/ProgressBar";
+import { queuedProgress, useRunStore } from "../stores/run-store";
 import "./FileStatus.css";
 
 const STATUS_LABELS: Record<FileProgress["status"], string> = {
@@ -20,8 +21,9 @@ const STATUS_ICONS: Record<FileProgress["status"], IconType> = {
   [FILE_STATUS.CANCELLED]: TiMinus,
 };
 
-export function FileStatus({ progress }: { progress: FileProgress }) {
-  const { status, percent, message } = progress;
+export function FileStatus({ inputPath }: { inputPath: string }) {
+  const progress = useRunStore((state) => state.progressByPath[inputPath]);
+  const { status, percent, message } = progress ?? queuedProgress(inputPath);
   const StatusIcon = STATUS_ICONS[status];
 
   return (

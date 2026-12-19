@@ -1,13 +1,16 @@
-import { ipcMain } from "electron";
 import { IPC_CHANNELS } from "../../../shared/app-api";
+import { handleLogged } from "../logger/logger";
 import { VIDEO_ENCODERS, type VideoEncoder } from "../../../shared/encoding-options";
-import { listEncoderNames } from "./ffmpeg";
+import { canEncode, selectUsableEncoders } from "./encoder-probe";
+import { ffmpegPath, listEncoderNames } from "./ffmpeg";
 
 async function listVideoEncoders(): Promise<VideoEncoder[]> {
-  const availableNames = new Set(await listEncoderNames());
-  return VIDEO_ENCODERS.filter((encoder) => availableNames.has(encoder.name));
+  const compiledNames = await listEncoderNames();
+  return selectUsableEncoders(VIDEO_ENCODERS, compiledNames, (name) =>
+    canEncode(ffmpegPath as string, name),
+  );
 }
 
 export function registerFfmpegModule(): void {
-  ipcMain.handle(IPC_CHANNELS.LIST_VIDEO_ENCODERS, listVideoEncoders);
+  handleLogged(IPC_CHANNELS.LIST_VIDEO_ENCODERS, listVideoEncoders);
 }

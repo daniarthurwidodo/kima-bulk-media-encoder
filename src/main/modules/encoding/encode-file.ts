@@ -39,7 +39,8 @@ export function encodeFile(job: EncodeJob): Promise<void> {
         const ratio = toSeconds(timemark) / durationSeconds;
         if (Number.isFinite(ratio)) onPercent(Math.round(Math.min(Math.max(ratio, 0), 1) * 100));
       })
-      .on("error", (error) => finish(error))
+      // ffmpeg's own output says why it failed, so keep it for the log.
+      .on("error", (error, _stdout, stderr) => finish(Object.assign(error, { stderr })))
       .on("end", () => finish())
       .save(outputPath);
   });
