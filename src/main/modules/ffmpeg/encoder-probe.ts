@@ -6,14 +6,19 @@ const PROBE_TIMEOUT_MS = 10_000;
 const run = promisify(execFile);
 
 // ffmpeg lists GPU encoders even without the GPU, so encode one frame to find out.
-export async function canEncode(ffmpegPath: string, encoderName: string): Promise<boolean> {
+export async function canEncode(
+  ffmpegPath: string,
+  encoderName: string,
+  onFailure?: (error: unknown) => void,
+): Promise<boolean> {
   const args = ["-loglevel", "error", "-f", "lavfi", "-i", "color=size=256x256",
     "-frames:v", "1", "-c:v", encoderName, "-f", "null", "-"];
   try {
     await run(ffmpegPath, args, { timeout: PROBE_TIMEOUT_MS, windowsHide: true });
     return true;
-  } catch {
-    return false; // a failing probe is the expected answer on machines without that GPU
+  } catch (error) {
+    onFailure?.(error);
+    return false; // expected on machines without that GPU
   }
 }
 

@@ -7,10 +7,10 @@ const LOG_FILE_NAME = "error.log";
 
 let logger: Logger | null = null;
 
-// ponytail: errors only, no rotation; add pino-roll if the file ever grows large.
+// ponytail: errors and warnings only, no rotation; add pino-roll if the file ever grows large.
 export function getLogger(): Logger {
   logger ??= pino(
-    { level: "error" },
+    { level: "warn" },
     pino.destination({
       dest: path.join(app.getPath("userData"), LOG_FOLDER, LOG_FILE_NAME),
       mkdir: true,

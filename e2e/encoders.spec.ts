@@ -20,3 +20,11 @@ test("a test encode tells whether an encoder works", async () => {
   expect(await canEncode(binary, "libx264")).toBe(true);
   expect(await canEncode(binary, "no_such_encoder")).toBe(false);
 });
+
+test("a failed test encode reports ffmpeg's reason", async () => {
+  let reason = "";
+  await canEncode(ffmpegPath as unknown as string, "no_such_encoder", (error) => {
+    reason = String(error);
+  });
+  expect(reason).toContain("no_such_encoder");
+});

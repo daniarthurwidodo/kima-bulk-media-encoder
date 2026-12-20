@@ -53,6 +53,18 @@ The builds are not signed with a certificate:
 - H.264 output is 8-bit 4:2:0, with no HDR tone mapping.
 - Cancelling or quitting removes the unfinished file.
 
+## Troubleshooting
+
+Errors, and the reason a GPU encoder was hidden, are written to `logs/error.log` in the app data folder:
+
+| Platform | Folder |
+|---|---|
+| Windows | `%APPDATA%\kima-bulk-media-encoder` |
+| macOS | `~/Library/Application Support/kima-bulk-media-encoder` |
+| Linux | `~/.config/kima-bulk-media-encoder` |
+
+NVIDIA encoders need a recent driver; AV1 (NVIDIA) needs an RTX 40-series card or newer.
+
 ## Licensing note
 
 The bundled FFmpeg build is GPL licensed. Check its terms before distributing the app.
