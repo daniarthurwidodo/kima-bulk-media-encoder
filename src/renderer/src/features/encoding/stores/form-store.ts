@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import {
-  BITRATE_OPTIONS,
+  DEFAULT_BITRATE_KBPS,
   FPS_OPTIONS,
   QUALITY_OPTIONS,
   RATE_MODES,
@@ -45,7 +45,7 @@ export const useFormStore = create<FormStore>()((set) => {
     encoderName: "",
     rateMode: RATE_MODES.QUALITY,
     quality: QUALITY_OPTIONS[1].value,
-    bitrateKbps: BITRATE_OPTIONS[2].value,
+    bitrateKbps: DEFAULT_BITRATE_KBPS,
     fps: FPS_OPTIONS[0].value,
     errorMessage: "",
     update: (changes) => set(changes),

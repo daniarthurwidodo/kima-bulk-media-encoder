@@ -64,9 +64,12 @@ export const QUALITY_OPTIONS = [
   { value: "small", label: "Strong (smallest file)" },
 ];
 
+export const DEFAULT_BITRATE_KBPS = "5000";
+
 export const BITRATE_OPTIONS = [
   { value: "1000", label: "1 Mbps" },
   { value: "2500", label: "2.5 Mbps" },
+  { value: "3000", label: "3 Mbps" },
   { value: "5000", label: "5 Mbps" },
   { value: "8000", label: "8 Mbps" },
   { value: "16000", label: "16 Mbps" },

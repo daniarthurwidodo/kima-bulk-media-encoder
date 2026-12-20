@@ -47,3 +47,11 @@ test("starts light even on a dark OS, and remembers the chosen theme", async () 
   await expect(root).toHaveAttribute("data-theme", "dark");
   await expect(app.page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
 });
+
+test("offers 3 Mbps and still defaults to 5 Mbps", async () => {
+  await app.page.getByText("Fixed bitrate").click();
+  const bitrate = app.page.getByLabel("Bitrate", { exact: true });
+  await expect(bitrate).toHaveValue("5000");
+  await bitrate.selectOption({ label: "3 Mbps" });
+  await expect(bitrate).toHaveValue("3000");
+});
