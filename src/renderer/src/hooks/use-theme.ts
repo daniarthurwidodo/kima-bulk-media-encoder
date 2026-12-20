@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 export const THEMES = { LIGHT: "light", DARK: "dark" } as const;
-type Theme = (typeof THEMES)[keyof typeof THEMES];
+export type Theme = (typeof THEMES)[keyof typeof THEMES];
 
 const THEME_STORAGE_KEY = "theme";
 

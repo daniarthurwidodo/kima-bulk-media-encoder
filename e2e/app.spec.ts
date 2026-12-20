@@ -55,3 +55,16 @@ test("offers 3 Mbps and still defaults to 5 Mbps", async () => {
   await bitrate.selectOption({ label: "3 Mbps" });
   await expect(bitrate).toHaveValue("3000");
 });
+
+test("shows an animated loading screen in the saved theme", async () => {
+  await app.page.getByRole("button", { name: "Switch to dark theme" }).click();
+  // Keep the app loading so the splash can be inspected.
+  await app.electronApp.evaluate(({ ipcMain }) => {
+    ipcMain.removeHandler("encoders:list");
+    ipcMain.handle("encoders:list", () => new Promise(() => undefined));
+  });
+  await app.page.reload();
+
+  await expect(app.page.getByRole("status", { name: "Loading" })).toBeVisible();
+  await expect(app.page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
